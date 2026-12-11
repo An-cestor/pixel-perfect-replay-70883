@@ -57,18 +57,24 @@ export type Database = {
       }
       bot_updates: {
         Row: {
+          claim_token: string | null
           created_at: string
+          lease_expires_at: string | null
           processed_at: string | null
           update_id: number
         }
         ComputedFields: never
         Insert: {
+          claim_token?: string | null
           created_at?: string
+          lease_expires_at?: string | null
           processed_at?: string | null
           update_id: number
         }
         Update: {
+          claim_token?: string | null
           created_at?: string
+          lease_expires_at?: string | null
           processed_at?: string | null
           update_id?: number
         }
@@ -303,7 +309,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      claim_bot_update: {
+        Args: { p_claim_token: string; p_update_id: number }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never

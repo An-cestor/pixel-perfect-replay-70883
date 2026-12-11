@@ -8,6 +8,13 @@
       "when": 1797011726205,
       "tag": "0000_telegram_bot_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797011928286,
+      "tag": "0001_telegram_update_retry_leases",
+      "breakpoints": true
     }
   ]
 }

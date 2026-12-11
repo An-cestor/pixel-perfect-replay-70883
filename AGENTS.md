@@ -45,3 +45,9 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## Telegram-only architecture
+- Keep customer and administrator interactions inside Telegram; the root route renders no separate application UI because the product is a bot.
+- Public Telegram webhooks verify the derived connection token and private sender identity before loading the privileged database client, because Telegram owns customer authentication.
+- Keep bot records service-role-only with RLS enabled, because browser authentication must not grant access to Telegram customer data.
+- Keep controller-dependent actions disabled until the actual installed API is verified, because remote cloud browser access does not prove voucher API support.
