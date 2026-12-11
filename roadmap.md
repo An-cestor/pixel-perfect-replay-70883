@@ -12,3 +12,4 @@
 - [ ] Verify real purchase and notification workflow (blocked by bot activation and payment/controller connections; security and package tests pass).
 
 - [ ] Verify Omada cloud access supports automated API calls (cloud manager address supplied; Open API availability confirmed; awaiting the application’s displayed access address, then secure credentials and compatible voucher API checks).
+- [ ] Obtain the Omada Cloud Open API address (ending in tplinkcloud.com) plus its client credentials, then verify voucher creation and live balance calls.

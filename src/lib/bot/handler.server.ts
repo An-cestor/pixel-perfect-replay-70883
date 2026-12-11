@@ -1,4 +1,5 @@
 import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
+import { exportCustomers, exportNotifications, exportTransactions, exportVouchers, salesOverview } from './exports.server';
 import { adminKeyboard, customerKeyboard, privateActor, welcomeText, type BotUpdate } from './protocol';
 import { sendMessage, telegram } from './telegram.server';
 
@@ -27,12 +28,11 @@ async function adminSection(chatId: number, action: string): Promise<void> {
     await sendMessage(chatId, (data ?? []).map(p => `${p.name}: ₦${p.price_ngn} · ${p.active ? 'Active' : 'Inactive'}\nID: ${p.id}\nOmada group: ${p.omada_group_id ?? 'Not mapped'}`).join('\n\n') + '\n\nChange price: /price package-id amount\nActivate: /enable package-id\nDeactivate: /disable package-id', adminKeyboard);
     return;
   }
-  if (action === 'admin:3') {
-    const { data, error } = await db.from('bot_customers').select('chat_id,username,first_name').order('created_at', { ascending: false }).limit(20);
-    if (error) throw error;
-    await sendMessage(chatId, data?.length ? data.map(c => `${c.first_name ?? 'Customer'} ${c.username ? `@${c.username}` : ''}\nChat ID: ${c.chat_id}`).join('\n\n') : 'No customer records yet.', adminKeyboard);
-    return;
-  }
+  if (action === 'admin:0') { await salesOverview(chatId); return; }
+  if (action === 'admin:1') { await exportTransactions(chatId); return; }
+  if (action === 'admin:2') { await exportVouchers(chatId); return; }
+  if (action === 'admin:3') { await exportCustomers(chatId); return; }
+  if (action === 'admin:5') { await exportNotifications(chatId); return; }
   if (action === 'admin:6') { await sendMessage(chatId, 'Omada connection is not configured or verified. Voucher issuance and usage checks remain disabled.', adminKeyboard); return; }
   await sendMessage(chatId, 'This section is awaiting the payment and Omada connections.', adminKeyboard);
 }
@@ -58,7 +58,10 @@ export async function handleUpdate(update: BotUpdate): Promise<void> {
   const actor = update.callback_query?.from ?? update.message?.from;
   const { error: customerError } = await db.from('bot_customers').upsert({ chat_id: chatId, username: actor?.username ?? null, first_name: actor?.first_name ?? null });
   if (customerError) throw customerError;
-  if (update.callback_query) await telegram('answerCallbackQuery', { callback_query_id: update.callback_query.id });
+  if (update.callback_query) {
+    try { await telegram('answerCallbackQuery', { callback_query_id: update.callback_query.id }); }
+    catch (error) { console.error('Callback acknowledgement failed; continuing with the request', error); }
+  }
   const action = update.callback_query?.data ?? update.message?.text ?? '';
   if (action === '/admin' || action === 'admin') {
     if (!(await isAdmin(chatId))) { await sendMessage(chatId, 'Administrator access is restricted.'); return; }
