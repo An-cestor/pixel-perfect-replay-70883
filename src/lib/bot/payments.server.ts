@@ -1,4 +1,5 @@
 import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
+import { z } from 'zod';
 
 const GATEWAY = 'https://connector-gateway.lovable.dev/udc_flutterwave';
 const BOT_URL = 'https://t.me/Dot_Connector_bot';
@@ -10,7 +11,32 @@ function gatewayKeys(): { apiKey: string; connectionKey: string } {
   return { apiKey, connectionKey };
 }
 
-async function flutterwave<T>(method: 'GET' | 'POST', path: string, body?: object): Promise<T> {
+const responseSchema = z.object({
+  status: z.string(),
+  message: z.string().optional(),
+  data: z.unknown(),
+});
+const createdPaymentSchema = z.object({
+  id: z.union([z.number(), z.string()]).optional(),
+  link: z.string().optional(),
+  meta: z.object({
+    authorization: z.object({ redirect_url: z.string().optional() }).optional(),
+  }).optional(),
+});
+const verificationSchema = z.object({
+  status: z.string().optional(),
+  amount: z.number().optional(),
+  currency: z.string().optional(),
+  tx_ref: z.string().optional(),
+});
+
+export function parseFlutterwaveResponse<T>(value: unknown, dataSchema: z.ZodType<T>): T {
+  const payload = responseSchema.parse(value);
+  if (payload.status !== 'success') throw new Error(`Flutterwave rejected request: ${payload.message ?? 'unknown error'}`);
+  return dataSchema.parse(payload.data);
+}
+
+async function flutterwave<T>(method: 'GET' | 'POST', path: string, dataSchema: z.ZodType<T>, body?: object): Promise<T> {
   const { apiKey, connectionKey } = gatewayKeys();
   const response = await fetch(`${GATEWAY}${path}`, {
     method,
@@ -22,13 +48,12 @@ async function flutterwave<T>(method: 'GET' | 'POST', path: string, body?: objec
     console.error(`Flutterwave ${method} ${path} failed [${response.status}]: ${text}`);
     throw new Error(`Flutterwave ${method} ${path} failed [${response.status}]: ${text}`);
   }
-  const payload = await response.json() as { status?: string; message?: string; data?: unknown };
-  if (payload.status !== 'success') throw new Error(`Flutterwave rejected request: ${payload.message ?? 'unknown error'}`);
-  return payload.data as T;
+  const payload: unknown = await response.json();
+  return parseFlutterwaveResponse(payload, dataSchema);
 }
 
 export type RecordedPayment = { reference: string; amountNgn: number; currency: string };
-export type FlutterwaveVerification = { status?: string; amount?: number; currency?: string; tx_ref?: string };
+export type FlutterwaveVerification = z.infer<typeof verificationSchema>;
 
 export function paymentConfirmation(verified: FlutterwaveVerification, recorded: RecordedPayment): 'successful' | 'pending' | 'failed' {
   if (verified.status === 'failed' || verified.status === 'cancelled') return 'failed';
@@ -51,7 +76,7 @@ export async function startPurchase(chatId: number, packageId: string, email: st
     payment_status: 'pending', fulfillment_status: 'pending',
   });
   if (insertError) throw insertError;
-  const created = await flutterwave<{ id?: number | string; link?: string; meta?: { authorization?: { redirect_url?: string } } }>('POST', '/v3/payments', {
+  const created = await flutterwave('POST', '/v3/payments', createdPaymentSchema, {
     tx_ref: reference,
     amount: pkg.price_ngn,
     currency: 'NGN',
@@ -84,7 +109,7 @@ export async function verifyPurchase(reference: string, chatId: number): Promise
   if (!row) return { status: 'failed', detail: 'That payment record was not found for this chat.' };
   if (row.payment_status === 'successful') return { status: 'successful', detail: 'This payment is already confirmed.' };
   if (!row.provider_transaction_id) return { status: 'pending', detail: 'No payment has been started for this record yet.' };
-  const verified = await flutterwave<FlutterwaveVerification>('GET', `/v3/transactions/${encodeURIComponent(row.provider_transaction_id)}/verify`);
+  const verified = await flutterwave('GET', `/v3/transactions/${encodeURIComponent(row.provider_transaction_id)}/verify`, verificationSchema);
   const outcome = paymentConfirmation(verified, { reference: row.reference, amountNgn: row.amount_ngn, currency: row.currency });
   if (outcome === 'successful') {
     const { error: updateError } = await db.from('payment_transactions')

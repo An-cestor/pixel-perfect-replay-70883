@@ -1,4 +1,5 @@
 # Dot Connector
+- [x] Replace unsafe Flutterwave response assertions with runtime validation and regression tests.
 - [x] Connect existing Telegram bot (verified @Dot_Connector_bot).
 - [x] Connect persistent database (Lovable Cloud).
 - [x] Implement customer Telegram menus and database-backed package selection.

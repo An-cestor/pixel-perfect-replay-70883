@@ -51,3 +51,4 @@ Common findings:
 - Public Telegram webhooks verify the derived connection token and private sender identity before loading the privileged database client, because Telegram owns customer authentication.
 - Keep bot records service-role-only with RLS enabled, because browser authentication must not grant access to Telegram customer data.
 - Keep controller-dependent actions disabled until the actual installed API is verified, because remote cloud browser access does not prove voucher API support.
+- Validate payment provider response envelopes and endpoint data with runtime schemas before use, because external JSON cannot safely establish TypeScript types.

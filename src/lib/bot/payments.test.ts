@@ -1,9 +1,36 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
-import { paymentConfirmation, type FlutterwaveVerification, type RecordedPayment } from './payments.server';
+import { parseFlutterwaveResponse, paymentConfirmation, type FlutterwaveVerification, type RecordedPayment } from './payments.server';
 
 const TEST_REFERENCE = 'DC-TEST-VERIFY-ONLY';
 const recorded: RecordedPayment = { reference: TEST_REFERENCE, amountNgn: 500, currency: 'NGN' };
+
+describe('Flutterwave response validation', () => {
+  const dataSchema = z.object({ link: z.string() });
+
+  it('returns validated data from a successful response', () => {
+    expect(parseFlutterwaveResponse({ status: 'success', data: { link: 'https://checkout.flutterwave.com/test' } }, dataSchema))
+      .toEqual({ link: 'https://checkout.flutterwave.com/test' });
+  });
+
+  it('rejects an invalid response envelope', () => {
+    expect(() => parseFlutterwaveResponse({ status: 200, data: { link: 'test' } }, dataSchema)).toThrow();
+  });
+
+  it('rejects provider failures before accepting data', () => {
+    expect(() => parseFlutterwaveResponse({ status: 'error', message: 'Payment rejected', data: { link: 'test' } }, dataSchema))
+      .toThrow('Flutterwave rejected request: Payment rejected');
+  });
+
+  it('rejects successful responses with invalid data', () => {
+    expect(() => parseFlutterwaveResponse({ status: 'success', data: { link: 123 } }, dataSchema)).toThrow();
+  });
+
+  it('rejects successful responses with missing data', () => {
+    expect(() => parseFlutterwaveResponse({ status: 'success' }, dataSchema)).toThrow();
+  });
+});
 
 describe('Dot Connector payment confirmation rules', () => {
   it('confirms only a Flutterwave success that matches the recorded reference and amount', () => {
