@@ -5,7 +5,7 @@
 - [x] Connect persistent database (Lovable Cloud).
 - [x] Implement customer Telegram menus and database-backed package selection.
 - [x] Replace MenuBuilder with Dot Connector (authenticated public endpoint and Telegram registration verified).
-- [ ] Verify customer /start and menu delivery in Telegram (waiting for a real Telegram interaction).
+- [x] Verify customer /start and menu delivery in Telegram (synthetic /start routed to the customer menu; delivered to the owner's real chat with HTTP 200; test record removed).
 - [ ] Flutterwave verification and idempotent purchases (connection card was cancelled; existing account not linked).
 - [ ] Omada voucher issuance and balances (remote access confirmed; requires HTTPS address, credentials and verified API).
 - [ ] Scheduled 80% monitoring and retry delivery (requires verified live Omada usage API; notification storage is prepared).
@@ -18,3 +18,4 @@
 - [x] Link Flutterwave (connector udc_flutterwave linked and credential verified).
 - [ ] Implement payment start, server-side verification and idempotent purchase records; voucher issue stays blocked until Omada is verified.
 - [ ] Ask customers for their email before the payment link (confirmed by owner); wire the email step into the purchase flow once voucher delivery is verified.
+- [ ] Guide the owner into the Omada cloud portal (omada.tplinkcloud.com, EUW region) and confirm whether Settings > Platform Integration > Open API appears there for the OC200 at 5.14.26.23; account-level cloud credentials need a newer controller version, so the controller's own Open API page is the expected source.
