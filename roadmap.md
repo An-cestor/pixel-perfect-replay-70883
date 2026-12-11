@@ -13,3 +13,6 @@
 
 - [ ] Verify Omada cloud access supports automated API calls (cloud manager address supplied; Open API availability confirmed; awaiting the application’s displayed access address, then secure credentials and compatible voucher API checks).
 - [ ] Obtain the Omada Cloud Open API address (ending in tplinkcloud.com) plus its client credentials, then verify voucher creation and live balance calls.
+- [x] Link Flutterwave (connector udc_flutterwave linked and credential verified).
+- [ ] Implement payment start, server-side verification and idempotent purchase records; voucher issue stays blocked until Omada is verified.
+- [ ] Ask customers for their email before the payment link (confirmed by owner); wire the email step into the purchase flow once voucher delivery is verified.
