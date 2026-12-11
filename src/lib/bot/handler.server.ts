@@ -2,7 +2,7 @@ import { supabaseAdmin as db } from '@/integrations/supabase/client.server';
 import { adminKeyboard, customerKeyboard, privateActor, welcomeText, type BotUpdate } from './protocol';
 import { sendMessage, telegram } from './telegram.server';
 
-async function isAdmin(chatId: number): Promise<boolean> {
+export async function isAdmin(chatId: number): Promise<boolean> {
   const { data, error } = await db.from('bot_admins').select('chat_id').eq('chat_id', chatId).maybeSingle();
   if (error) throw error;
   return data !== null;
