@@ -1,4 +1,5 @@
 # Dot Connector
+- [ ] Test a real customer payment through voucher delivery before enabling live payments (blocked: customer email/payment steps are not wired; Omada Cloud API address, credentials, and package mappings are missing).
 - [x] Replace unsafe Flutterwave response assertions with runtime validation and regression tests.
 - [x] Connect existing Telegram bot (verified @Dot_Connector_bot).
 - [x] Connect persistent database (Lovable Cloud).
