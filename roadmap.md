@@ -19,3 +19,4 @@
 - [ ] Implement payment start, server-side verification and idempotent purchase records; voucher issue stays blocked until Omada is verified.
 - [ ] Ask customers for their email before the payment link (confirmed by owner); wire the email step into the purchase flow once voucher delivery is verified.
 - [ ] Guide the owner into the Omada cloud portal (omada.tplinkcloud.com, EUW region) and confirm whether Settings > Platform Integration > Open API appears there for the OC200 at 5.14.26.23; account-level cloud credentials need a newer controller version, so the controller's own Open API page is the expected source.
+- [ ] Omada cloud Open API rejects this controller (Omada ID 18a578b7b2a9efc5a724a9f7cbdd345a → "Controller ID not exist" on euw1 northbound); the controller's Open API address is local only (192.168.1.46). Waiting on owner's choice: firmware update or router port forwarding.
