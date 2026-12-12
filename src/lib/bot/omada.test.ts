@@ -106,7 +106,7 @@ describe('Omada organization selection', () => {
     const orgCall = fetchMock.mock.calls[1];
     expect(orgCall?.[0]).toBe('https://euw1-omada-northbound.tplinkcloud.com/v1/organizations?page=1&pageSize=100');
     const headers = (orgCall?.[1] as RequestInit).headers as Record<string, string>;
-    expect(headers.Authorization).toBe('AccessToken=a1-AT-TEST');
+    expect(headers['Authorization']).toBe('AccessToken=a1-AT-TEST');
   });
 
   it('picks the first online organization', () => {
@@ -178,8 +178,8 @@ describe('Omada voucher group request rules', () => {
     const init = call?.[1] as RequestInit;
     expect(init.method).toBe('POST');
     const body = JSON.parse(String(init.body)) as Record<string, unknown>;
-    expect(body.name).toBe('25GB');
-    expect(body.trafficLimit).toBe(25600);
+    expect(body['name']).toBe('25GB');
+    expect(body['trafficLimit']).toBe(25600);
     expect('limitNum' in body).toBe(false);
   });
 });

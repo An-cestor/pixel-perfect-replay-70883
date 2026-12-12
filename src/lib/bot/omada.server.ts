@@ -178,7 +178,10 @@ export const voucherGroupInputSchema = z
     name: z.string().min(1).max(32),
     amount: z.number().int().min(1).max(5000),
     codeLength: z.number().int().min(6).max(10),
-    codeForm: z.array(z.union([z.literal(0), z.literal(1)])).min(1).max(2).distinct(),
+    codeForm: z.array(z.union([z.literal(0), z.literal(1)])).min(1).max(2).refine(
+      (values) => new Set(values).size === values.length,
+      'codeForm must not repeat a character type',
+    ),
     limitType: z.union([z.literal(0), z.literal(1), z.literal(2)]),
     limitNum: z.number().int().min(1).max(999).optional(),
     durationType: z.union([z.literal(0), z.literal(1)]),
